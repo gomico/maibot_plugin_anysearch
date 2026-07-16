@@ -1,6 +1,6 @@
 [plugin]
 enabled = true
-config_version = "0.1.0"
+config_version = "0.2.0"
 
 [anysearch]
 # AnySearch API Key（可选；留空使用匿名访问）
@@ -11,3 +11,9 @@ timeout_seconds = 30
 
 # 搜索默认返回条数，范围 1-10
 default_max_results = 5
+
+# 代理模式：none（不使用代理）、system（使用系统代理）、custom（使用下方代理地址）
+proxy_mode = "none"
+
+# 自定义代理地址，仅在 proxy_mode = "custom" 时生效
+proxy_url = ""

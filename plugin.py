@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, List
+from typing import Any, List, Literal
 from urllib.parse import urlparse
 
 import httpx
@@ -13,11 +13,15 @@ from maibot_sdk.types import ToolParameterInfo, ToolParamType
 
 
 ANYSEARCH_ENDPOINT = "https://api.anysearch.com/mcp"
-CLIENT_HEADER = "maibot-plugin/0.1.0"
+CLIENT_HEADER = "maibot-plugin/0.2.0"
 
 
 class AnySearchAPIError(ValueError):
     """AnySearch 返回的 JSON-RPC 错误。"""
+
+
+class AnySearchConfigError(ValueError):
+    """AnySearch 插件配置错误。"""
 
 
 class PluginSectionConfig(PluginConfigBase):
@@ -28,7 +32,7 @@ class PluginSectionConfig(PluginConfigBase):
     __ui_order__ = 0
 
     enabled: bool = Field(default=False, description="是否启用插件")
-    config_version: str = Field(default="0.1.0", description="配置版本号")
+    config_version: str = Field(default="0.2.0", description="配置版本号")
 
 
 class AnySearchConfig(PluginConfigBase):
@@ -41,6 +45,24 @@ class AnySearchConfig(PluginConfigBase):
     api_key: str = Field(default="", description="AnySearch API Key（可选，留空使用匿名访问）")
     timeout_seconds: int = Field(default=30, description="单次请求超时时间（秒）")
     default_max_results: int = Field(default=5, description="搜索默认返回条数（1-10）")
+    proxy_mode: Literal["none", "system", "custom"] = Field(
+        default="none",
+        description="代理模式：不使用代理、使用系统代理或使用下方的 WebUI 代理",
+        json_schema_extra={
+            "label": "代理模式",
+            "x-widget": "select",
+            "options": [
+                {"value": "none", "label": "不使用代理"},
+                {"value": "system", "label": "使用系统代理"},
+                {"value": "custom", "label": "使用 WebUI 配置的代理"},
+            ],
+        },
+    )
+    proxy_url: str = Field(
+        default="",
+        description="WebUI 代理地址，例如 http://127.0.0.1:7890；仅在自定义代理模式下生效",
+        json_schema_extra={"label": "代理地址", "placeholder": "http://127.0.0.1:7890"},
+    )
 
 
 class AnySearchPluginConfig(PluginConfigBase):
@@ -65,6 +87,22 @@ class AnySearchPlugin(MaiBotPlugin):
         """配置更新后由 SDK 调用。"""
 
         del scope, config_data, version
+
+    def _build_client_options(self) -> dict[str, Any]:
+        """根据配置构造 httpx 客户端代理参数。"""
+
+        config = self.config.anysearch
+        if config.proxy_mode == "none":
+            return {"trust_env": False}
+        if config.proxy_mode == "system":
+            return {"trust_env": True}
+        if config.proxy_mode == "custom":
+            proxy_url = config.proxy_url.strip()
+            parsed_proxy = urlparse(proxy_url)
+            if parsed_proxy.scheme not in {"http", "https", "socks5", "socks5h"} or not parsed_proxy.netloc:
+                raise AnySearchConfigError("自定义代理模式需要有效的 http、https 或 socks5 代理地址。")
+            return {"proxy": proxy_url, "trust_env": False}
+        raise AnySearchConfigError(f"不支持的代理模式：{config.proxy_mode}")
 
     @staticmethod
     def _extract_text(payload: dict[str, Any]) -> str:
@@ -113,7 +151,8 @@ class AnySearchPlugin(MaiBotPlugin):
         }
 
         try:
-            async with httpx.AsyncClient(timeout=config.timeout_seconds) as client:
+            client_options = self._build_client_options()
+            async with httpx.AsyncClient(timeout=config.timeout_seconds, **client_options) as client:
                 response = await client.post(ANYSEARCH_ENDPOINT, json=payload, headers=headers)
                 response.raise_for_status()
                 response_payload = response.json()
@@ -126,6 +165,8 @@ class AnySearchPlugin(MaiBotPlugin):
             return f"AnySearch HTTP 请求失败：状态码 {exc.response.status_code}。"
         except httpx.RequestError as exc:
             return f"AnySearch 网络请求失败：{exc}"
+        except AnySearchConfigError as exc:
+            return f"AnySearch 配置错误：{exc}"
         except AnySearchAPIError as exc:
             return str(exc)
         except (TypeError, ValueError) as exc:

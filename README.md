@@ -11,6 +11,14 @@
 
 API Key 可在 [AnySearch API 控制台](https://anysearch.com/console/api-keys) 创建。
 
+### 代理
+
+在 WebUI 的代理模式中选择：
+
+- `不使用代理`：忽略系统代理环境变量，直接请求 AnySearch。
+- `使用系统代理`：使用 `HTTP_PROXY`、`HTTPS_PROXY` 等系统环境变量。
+- `使用 WebUI 配置的代理`：使用代理地址字段中的 `http`、`https` 或 `socks5` 地址，并忽略系统代理。
+
 ## 提供的工具
 
 - `anysearch_search`：搜索实时网页信息，支持 `query` 和 `max_results`（1-10）。

@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "id": "gomico.anysearch-plugin",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "AnySearch 实时搜索",
   "description": "通过 AnySearch 提供实时网页搜索、批量搜索和 URL 内容提取能力。",
   "author": {
