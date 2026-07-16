@@ -31,8 +31,16 @@ class PluginSectionConfig(PluginConfigBase):
     __ui_icon__ = "package"
     __ui_order__ = 0
 
-    enabled: bool = Field(default=False, description="是否启用插件")
-    config_version: str = Field(default="0.2.0", description="配置版本号")
+    enabled: bool = Field(
+        default=False,
+        description="是否启用插件",
+        json_schema_extra={"label": "启用插件"},
+    )
+    config_version: str = Field(
+        default="0.2.0",
+        description="配置版本号",
+        json_schema_extra={"label": "配置版本"},
+    )
 
 
 class AnySearchConfig(PluginConfigBase):
@@ -42,9 +50,21 @@ class AnySearchConfig(PluginConfigBase):
     __ui_icon__ = "search"
     __ui_order__ = 1
 
-    api_key: str = Field(default="", description="AnySearch API Key（可选，留空使用匿名访问）")
-    timeout_seconds: int = Field(default=30, description="单次请求超时时间（秒）")
-    default_max_results: int = Field(default=5, description="搜索默认返回条数（1-10）")
+    api_key: str = Field(
+        default="",
+        description="AnySearch API Key（可选，留空使用匿名访问）",
+        json_schema_extra={"label": "AnySearch API 密钥"},
+    )
+    timeout_seconds: int = Field(
+        default=30,
+        description="单次请求超时时间（秒）",
+        json_schema_extra={"label": "请求超时（秒）"},
+    )
+    default_max_results: int = Field(
+        default=5,
+        description="搜索默认返回条数（1-10）",
+        json_schema_extra={"label": "默认搜索结果数"},
+    )
     proxy_mode: Literal["none", "system", "custom"] = Field(
         default="none",
         description="代理模式：不使用代理、使用系统代理或使用下方的 WebUI 代理",
