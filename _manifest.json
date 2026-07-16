@@ -1,0 +1,40 @@
+{
+  "manifest_version": 2,
+  "id": "gomico.anysearch-plugin",
+  "version": "0.1.0",
+  "name": "AnySearch 实时搜索",
+  "description": "通过 AnySearch 提供实时网页搜索、批量搜索和 URL 内容提取能力。",
+  "author": {
+    "name": "gomico",
+    "url": "https://github.com/gomico"
+  },
+  "license": "MIT",
+  "urls": {
+    "repository": "https://github.com/gomico/maibot_plugin_anysearch",
+    "homepage": "https://github.com/gomico/maibot_plugin_anysearch",
+    "documentation": "https://github.com/gomico/maibot_plugin_anysearch/blob/main/README.md",
+    "issues": "https://github.com/gomico/maibot_plugin_anysearch/issues"
+  },
+  "host_application": {
+    "min_version": "1.0.0",
+    "max_version": "1.99.99"
+  },
+  "sdk": {
+    "min_version": "2.7.0",
+    "max_version": "2.99.99"
+  },
+  "dependencies": [
+    {
+      "type": "python_package",
+      "name": "httpx",
+      "version_spec": ">=0.26.0"
+    }
+  ],
+  "capabilities": [],
+  "i18n": {
+    "default_locale": "zh-CN",
+    "supported_locales": [
+      "zh-CN"
+    ]
+  }
+}

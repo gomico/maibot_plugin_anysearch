@@ -1,0 +1,13 @@
+[plugin]
+enabled = true
+config_version = "0.1.0"
+
+[anysearch]
+# AnySearch API Key（可选；留空使用匿名访问）
+api_key = ""
+
+# 单次请求超时时间（秒）
+timeout_seconds = 30
+
+# 搜索默认返回条数，范围 1-10
+default_max_results = 5
